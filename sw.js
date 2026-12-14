@@ -1,4 +1,4 @@
-const CACHE_NAME = "almosaly-pwa-v2";
+const CACHE_NAME = "almosaly-pwa-v4";
 const APP_FILES = [
   "./",
   "./index.html",

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b5749">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Almosaly">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Almosaly | مواقيت الصلاة</title>
+<style>
+:root{--g:#0b5749;--g2:#167963;--bg:#f2f7f4;--ink:#18372f;--muted:#71847d;--gold:#f0cb79;--line:#e3ece7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Tahoma,Arial,sans-serif}
+header{padding:calc(22px + env(safe-area-inset-top)) 18px 24px;background:linear-gradient(145deg,#083f36,#16816a);color:white;border-radius:0 0 27px 27px}
+.top{display:flex;align-items:center;justify-content:space-between}.brand{font-size:25px;font-weight:850}.sub{font-size:13px;opacity:.82;margin-top:4px}.date{font-size:14px;margin-top:20px;opacity:.9}
+.next{margin-top:15px;padding:17px;border-radius:18px;background:#ffffff19;border:1px solid #ffffff35}.next small{opacity:.85}.nextname{font-size:27px;font-weight:800;margin:5px 0}.timer{font-size:22px;color:var(--gold);font-weight:800;font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
+main{max-width:720px;margin:auto;padding:15px 13px 40px}.card{background:white;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:13px;box-shadow:0 4px 18px #163c3010}
+h2{font-size:18px;margin:0 0 12px}.muted{font-size:13px;color:var(--muted);line-height:1.7}
+.prayers{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.prayer{background:#f6faf8;border-radius:13px;padding:13px;display:flex;align-items:center;justify-content:space-between}.prayer.active{background:#e4f4ed;outline:1px solid #a8d9c5}.pname{font-weight:750}.ptime{font-weight:800;direction:ltr;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit}button{border:0;border-radius:12px;padding:12px 14px;background:#e7f3ed;color:var(--g);font-weight:750;cursor:pointer}button.primary{background:var(--g);color:white}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.field{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:white;color:var(--ink);margin-top:6px}
+label{font-size:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.qibla{font-size:30px;font-weight:850;color:var(--g)}.dhikr{padding:13px 0;border-bottom:1px solid var(--line)}.dhikr:last-child{border:0}.dhikrtext{font-size:17px;line-height:2.15;margin-top:6px}.dhikrmeta{display:flex;align-items:center;justify-content:space-between;margin-top:9px}.counter{min-width:90px;font-variant-numeric:tabular-nums}.switch{width:21px;height:21px;accent-color:var(--g)}
+.status{padding:10px 12px;border-radius:11px;background:#f2f8f5;color:#49685d;margin-top:10px;font-size:13px;line-height:1.7}.danger{background:#fff4e9;color:#8a541b}.hidden{display:none!important}footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 25px}
+@media(min-width:580px){.prayers{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div><div class="brand">Almosaly</div><div class="sub" id="place">يتم تحديد موقعك…</div></div><button id="settingsBtn">الإعدادات ⚙</button></div>
+ <div class="date" id="dateLine">مواقيت الصلاة اليومية</div>
+ <div class="next"><small>الصلاة القادمة</small><div class="nextname" id="nextName">—</div><div class="timer" id="countdown">--:--:--</div></div>
+</header>
+<main>
+ <section class="card">
+  <h2>مواقيت الصلاة</h2><div class="prayers" id="prayerList"></div>
+  <div class="actions"><button class="primary" id="gpsBtn">تحديد موقعي الحالي GPS</button><button id="notifyBtn">تفعيل التنبيهات</button></div>
+  <div class="status" id="status">طريقة الحساب: الهيئة المصرية العامة للمساحة. اسمح بالوصول إلى الموقع للحصول على مواقيت مكانك بدقة.</div>
+ </section>
+ <section class="card"><h2>اتجاه القبلة</h2><div class="qibla" id="qibla">—</div><div class="muted">درجة من الشمال الحقيقي باتجاه عقارب الساعة. هذا اتجاه حسابي وليس بوصلة حية.</div></section>
+ <section class="card" id="settings">
+  <h2>إعدادات التطبيق</h2>
+  <div class="row"><label>طريقة الحساب</label><strong>مصر – الهيئة المصرية العامة للمساحة</strong></div>
+  <div class="row"><label for="asr">حساب العصر</label><select id="asr" class="field" style="max-width:190px"><option value="1">شافعي / مالكي / حنبلي</option><option value="2">حنفي</option></select></div>
+  <div class="row"><label for="adhanOn">تشغيل الأذان عند دخول الوقت (والتطبيق مفتوح)</label><input class="switch" id="adhanOn" type="checkbox"></div>
+  <label for="audio">ملف أذان آخر من جهازك (اختياري)</label><input class="field" id="audio" type="file" accept="audio/*">
+  <div class="muted">الأذان مدمج في التطبيق وجاهز للتشغيل. يمكنك اختيار تسجيل آخر بصيغة MP3 أو M4A إن أردت. فعّل خيار تشغيل الأذان أعلاه، وأبقِ التطبيق مفتوحًا ليسمع الأذان؛ iPhone لا يضمن تشغيله تلقائيًا بعد إغلاق التطبيق.</div>
+  <div class="actions"><button class="primary" id="saveBtn">حفظ الإعدادات</button><button id="testBtn">تجربة الأذان</button></div>
+ </section>
+ <section class="card"><h2>الأذكار</h2><div class="muted">اضغط على العداد بعد كل مرة تقول فيها الذكر. يُحفظ تقدمك على هذا الجهاز.</div><div id="adhkar"></div><div class="actions"><button id="resetDhikr">إعادة ضبط العدادات</button></div></section>
+ <footer>Almosaly · إصدار قابل للتثبيت على iPhone</footer>
+</main>
+<audio id="adhanPlayer" src="adhan.mp3" preload="auto"></audio>
+<script>
+const $=id=>document.getElementById(id);
+const prayers=[["الفجر"],["الشروق"],["الظهر"],["العصر"],["المغرب"],["العشاء"]];
+const method={fajr:19.5,isha:17.5};
+let cfg={lat:null,lon:null,city:"موقعي الحالي",asr:1,adhanOn:false},times=[],audioURL=null,lastPlayed="",shownDay="";
+let counts={};
+const azkar=[
+["آية الكرسي","اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ",1],
+["الإخلاص","قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",3],
+["الفلق","قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِنْ شَرِّ مَا خَلَقَ ۝ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ",3],
+["الناس","قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ",3],
+["ذكر الصباح","أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ",1],
+["دعاء الحياة والموت","اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ",1],
+["سيد الاستغفار","اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",1],
+["بسم الله الذي لا يضر","بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",3],
+["رضيت بالله ربًا","رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا",3],
+["سبحان الله وبحمده","سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",100],
+["أستغفر الله وأتوب إليه","أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ",100],
+["الصلاة على النبي ﷺ","اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَىٰ نَبِيِّنَا مُحَمَّدٍ",10]
+];
+const rad=x=>x*Math.PI/180,deg=x=>x*180/Math.PI,norm=x=>(x%360+360)%360;
+function julian(d){return d.getTime()/86400000+2440587.5}
+function sun(j){let D=j-2451545,g=rad(norm(357.529+0.98560028*D)),q=norm(280.459+0.98564736*D),L=rad(norm(q+1.915*Math.sin(g)+.020*Math.sin(2*g))),e=rad(23.439-.00000036*D),dec=Math.asin(Math.sin(e)*Math.sin(L)),ra=norm(deg(Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L))))/15,eq=(q/15-ra)*60;return{dec,eq}}
+function ha(alt,lat,dec){let v=(Math.sin(rad(alt))-Math.sin(rad(lat))*Math.sin(dec))/(Math.cos(rad(lat))*Math.cos(dec));if(v<-1||v>1)return NaN;return deg(Math.acos(v))/15}
+function dayTimes(date){let lat=Number(cfg.lat),lon=Number(cfg.lon);let j=julian(new Date(date.getFullYear(),date.getMonth(),date.getDate(),12))-lon/360,s=sun(j),noon=12-s.eq/60-lon/15;let rise=noon-ha(-.833,lat,s.dec),set=noon+ha(-.833,lat,s.dec),fajr=noon-ha(-19.5,lat,s.dec),dhuhr=noon+2/60,asrAlt=deg(Math.atan(1/(Number(cfg.asr)+Math.tan(Math.abs(rad(lat)-s.dec))))),asr=noon+ha(asrAlt,lat,s.dec),isha=noon+ha(-17.5,lat,s.dec);
+ /* الحساب أعلاه بتوقيت UTC؛ نضيف فرق توقيت الجهاز (القاهرة +2 شتاءً و+3 صيفًا تلقائيًا) */
+ let tz=-new Date(date.getFullYear(),date.getMonth(),date.getDate(),12).getTimezoneOffset()/60;
+ return[fajr,rise,dhuhr,asr,set,isha].map(h=>h+tz)}
+function atTime(d,h){let x=new Date(d);x.setHours(0,0,0,0);x.setMinutes(Math.round(h*60));return x}
+function fmt(h){if(!Number.isFinite(h))return"غير متاح";let m=Math.round(h*60),d=new Date();d.setHours(0,0,0,0);d.setMinutes(m);return new Intl.DateTimeFormat("ar-EG",{hour:"numeric",minute:"2-digit"}).format(d)}
+function bearing(){let a=rad(cfg.lat),b=rad(21.4225),dl=rad(39.8262-cfg.lon);return Math.round(norm(deg(Math.atan2(Math.sin(dl),Math.cos(a)*Math.tan(b)-Math.sin(a)*Math.cos(dl)))))}
+function save(){localStorage.setItem("salatiConfig",JSON.stringify(cfg));localStorage.setItem("salatiCounts",JSON.stringify(counts))}
+function render(){if(cfg.lat==null||cfg.lon==null){$("place").textContent="لم يتم تحديد الموقع بعد";$("prayerList").innerHTML='<div class="muted">اضغط «تحديد موقعي الحالي GPS» لعرض المواقيت.</div>';return}
+ let now=new Date();shownDay=now.toDateString();times=dayTimes(now);$("place").textContent=cfg.city+" · "+cfg.lat.toFixed(4)+", "+cfg.lon.toFixed(4);$("dateLine").textContent=new Intl.DateTimeFormat("ar-EG",{weekday:"long",year:"numeric",month:"long",day:"numeric"}).format(now);
+ $("prayerList").innerHTML=prayers.map((p,i)=>`<div class="prayer" id="pr${i}"><span class="pname">${p[0]}</span><span class="ptime">${fmt(times[i])}</span></div>`).join("");$("qibla").textContent=bearing()+"°";nextPrayer()}
+function nextPrayer(){if(cfg.lat==null)return;let now=new Date(),arr=times.map((t,i)=>({d:atTime(now,t),i})).filter(x=>Number.isFinite(times[x.i])&&x.d>now);if(!arr.length){let tomorrow=new Date(now);tomorrow.setDate(now.getDate()+1);arr=dayTimes(tomorrow).map((t,i)=>({d:atTime(tomorrow,t),i})).filter(x=>Number.isFinite(x.d.getTime()))}arr.sort((a,b)=>a.d-b.d);let n=arr[0];if(!n)return;$("nextName").textContent=prayers[n.i][0];let ms=n.d-now,h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000);$("countdown").textContent=[h,m,s].map(v=>String(v).padStart(2,"0")).join(":");prayers.forEach((_,i)=>$("pr"+i)?.classList.toggle("active",i===n.i))}
+function renderDhikr(){$("adhkar").innerHTML=azkar.map((z,i)=>{let left=Math.max(0,z[2]-(counts[i]||0));return `<div class="dhikr"><strong>${z[0]}</strong><div class="dhikrtext">${z[1]}</div><div class="dhikrmeta"><span class="muted">المتبقي ${left} من ${z[2]}</span><button class="counter" data-i="${i}">${left} / ${z[2]}</button></div></div>`}).join("");$("adhkar").querySelectorAll("button").forEach(b=>b.onclick=()=>{let i=+b.dataset.i;counts[i]=Math.min(azkar[i][2],(counts[i]||0)+1);save();renderDhikr()})}
+function locate(){if(!navigator.geolocation){$("status").textContent="متصفحك لا يدعم تحديد الموقع.";return} $("status").textContent="جارٍ تحديد موقع GPS…";navigator.geolocation.getCurrentPosition(pos=>{cfg.lat=pos.coords.latitude;cfg.lon=pos.coords.longitude;cfg.city="موقعي الحالي";save();render();$("status").textContent="تم تحديد موقعك بنجاح. طريقة الحساب: الهيئة المصرية العامة للمساحة."},err=>{$("status").textContent="تعذر تحديد الموقع. تأكد من السماح للموقع من إعدادات Safari وأن الصفحة تعمل عبر HTTPS، ثم حاول مرة أخرى.";},{enableHighAccuracy:true,timeout:20000,maximumAge:300000})}
+$("gpsBtn").onclick=locate;$("settingsBtn").onclick=()=>$("settings").scrollIntoView({behavior:"smooth"});$("saveBtn").onclick=()=>{cfg.asr=+$("asr").value;cfg.adhanOn=$("adhanOn").checked;save();render();$("status").textContent="تم حفظ الإعدادات."};
+$("audio").onchange=e=>{let f=e.target.files[0];if(f){if(audioURL)URL.revokeObjectURL(audioURL);audioURL=URL.createObjectURL(f);$("adhanPlayer").src=audioURL;$("status").textContent="تم تحميل ملف الأذان. اضغط «تجربة الأذان» للتأكد من الصوت."}};
+$("testBtn").onclick=()=>{if(!$("adhanPlayer").src){alert("تعذر العثور على ملف الأذان.");return}$("adhanPlayer").currentTime=0;$("adhanPlayer").play().catch(()=>alert("تعذر تشغيل الصوت. اضغط مرة أخرى وراجع إعدادات الصوت."))};
+$("notifyBtn").onclick=async()=>{if(!("Notification"in window)){alert("الإشعارات غير مدعومة في هذا المتصفح.");return}let p=await Notification.requestPermission();$("status").textContent=p==="granted"?"تم السماح بالإشعارات. تذكّر أن التنبيه يعتمد على بقاء التطبيق/المتصفح نشطًا، ولا يضمن iPhone تشغيله بعد الإغلاق.":"لم يتم منح إذن الإشعارات."};
+$("resetDhikr").onclick=()=>{if(confirm("هل تريد إعادة ضبط جميع العدادات؟")){counts={};save();renderDhikr()}};
+function checkPrayer(){if(!cfg.adhanOn||cfg.lat==null)return;let n=new Date(),key=n.toDateString()+"-"+n.getHours()+"-"+n.getMinutes();if(key===lastPlayed)return;for(let i of [0,2,3,4,5]){if(Number.isFinite(times[i])&&Math.abs(n.getHours()*60+n.getMinutes()-Math.round(times[i]*60))===0){lastPlayed=key;$("adhanPlayer").currentTime=0;$("adhanPlayer").play().catch(()=>{});if("Notification"in window&&Notification.permission==="granted")new Notification("حان موعد صلاة "+prayers[i][0]);break}}}
+try{cfg={...cfg,...JSON.parse(localStorage.getItem("salatiConfig")||"{}")};counts=JSON.parse(localStorage.getItem("salatiCounts")||"{}")}catch(e){}
+$("asr").value=cfg.asr;$("adhanOn").checked=!!cfg.adhanOn;render();renderDhikr();if(cfg.lat==null)locate();setInterval(()=>{if(cfg.lat!=null&&new Date().toDateString()!==shownDay)render();nextPrayer();checkPrayer()},1000);
+/* iPhone يمنع تشغيل الصوت تلقائيًا قبل أول لمسة، فنفتح الصوت عند أول لمسة */
+let unlocked=false;function unlockAudio(){if(unlocked)return;unlocked=true;const a=$("adhanPlayer");a.muted=true;a.play().then(()=>{a.pause();a.currentTime=0;a.muted=false}).catch(()=>{a.muted=false;unlocked=false})}
+document.addEventListener("touchend",unlockAudio,{once:true});document.addEventListener("click",unlockAudio,{once:true});
+if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>

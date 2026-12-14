@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b5749">
+<meta name="description" content="Almosaly: مواقيت الصلاة بحسب الهيئة المصرية العامة للمساحة، اتجاه القبلة، الأذان والأذكار.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Almosaly">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Almosaly | مواقيت الصلاة</title>
+<style>
+:root{--g:#0b5749;--g2:#167963;--bg:#f2f7f4;--ink:#18372f;--muted:#71847d;--gold:#f0cb79;--line:#e3ece7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Tahoma,Arial,sans-serif}
+header{padding:calc(22px + env(safe-area-inset-top)) 18px 24px;background:linear-gradient(145deg,#083f36,#16816a);color:white;border-radius:0 0 27px 27px}
+.top{display:flex;align-items:center;justify-content:space-between}.brand{font-size:25px;font-weight:850}.sub{font-size:13px;opacity:.82;margin-top:4px}.date{font-size:14px;margin-top:20px;opacity:.9}
+.next{margin-top:15px;padding:17px;border-radius:18px;background:#ffffff19;border:1px solid #ffffff35}.next small{opacity:.85}.nextname{font-size:27px;font-weight:800;margin:5px 0}.timer{font-size:22px;color:var(--gold);font-weight:800;font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
+main{max-width:720px;margin:auto;padding:15px 13px 40px}.card{background:white;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:13px;box-shadow:0 4px 18px #163c3010}
+h2{font-size:18px;margin:0 0 12px}.muted{font-size:13px;color:var(--muted);line-height:1.7}
+.prayers{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.prayer{background:#f6faf8;border-radius:13px;padding:13px;display:flex;align-items:center;justify-content:space-between}.prayer.active{background:#e4f4ed;outline:1px solid #a8d9c5}.pname{font-weight:750}.ptime{font-weight:800;direction:ltr;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit}button{border:0;border-radius:12px;padding:12px 14px;background:#e7f3ed;color:var(--g);font-weight:750;cursor:pointer}button.primary{background:var(--g);color:white}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.field{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:white;color:var(--ink);margin-top:6px}
+label{font-size:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.qibla{font-size:30px;font-weight:850;color:var(--g)}.dhikr{padding:13px 0;border-bottom:1px solid var(--line)}.dhikr:last-child{border:0}.dhikrtext{font-size:17px;line-height:2.15;margin-top:6px}.dhikrmeta{display:flex;align-items:center;justify-content:space-between;margin-top:9px}.counter{min-width:90px;font-variant-numeric:tabular-nums}.switch{width:21px;height:21px;accent-color:var(--g)}
+.status{padding:10px 12px;border-radius:11px;background:#f2f8f5;color:#49685d;margin-top:10px;font-size:13px;line-height:1.7}.danger{background:#fff4e9;color:#8a541b}.hidden{display:none!important}footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 25px}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1815;--ink:#e6f1ec;--muted:#93a8a0;--line:#223630}.card,.field{background:#15231f}.prayer{background:#1a2c27}.prayer.active{background:#1f4136;outline-color:#2f7a63}button{background:#1f3a32;color:#bfe6d6}button.primary{background:#16816a;color:#fff}.status{background:#1a2c27;color:#a9c4b9}.qibla{color:#7fd6b8}}
+@media(min-width:580px){.prayers{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div><div class="brand">Almosaly</div><div class="sub" id="place">يتم تحديد موقعك…</div></div><button id="settingsBtn">الإعدادات ⚙</button></div>
+ <div class="date" id="dateLine">مواقيت الصلاة اليومية</div>
+ <div class="next"><small>الصلاة القادمة</small><div class="nextname" id="nextName">—</div><div class="timer" id="countdown">--:--:--</div></div>
+</header>
+<main>
+ <section class="card hidden" id="installCard"><h2>ثبّت التطبيق</h2><div class="muted" id="installText"></div><div class="actions"><button class="primary hidden" id="installBtn">تثبيت التطبيق</button></div></section>
+ <section class="card">
+  <h2>مواقيت الصلاة</h2><div class="prayers" id="prayerList"></div>
+  <div class="actions"><button class="primary" id="gpsBtn">تحديد موقعي الحالي GPS</button><button id="notifyBtn">تفعيل التنبيهات</button></div>
+  <div class="status" id="status">طريقة الحساب: الهيئة المصرية العامة للمساحة. اسمح بالوصول إلى الموقع للحصول على مواقيت مكانك بدقة.</div>
+ </section>
+ <section class="card"><h2>اتجاه القبلة</h2><div class="qibla" id="qibla">—</div><div class="muted">درجة من الشمال الحقيقي باتجاه عقارب الساعة. هذا اتجاه حسابي وليس بوصلة حية.</div></section>
+ <section class="card" id="settings">
+  <h2>إعدادات التطبيق</h2>
+  <div class="row"><label>طريقة الحساب</label><strong>مصر – الهيئة المصرية العامة للمساحة</strong></div>
+  <div class="row"><label for="asr">حساب العصر</label><select id="asr" class="field" style="max-width:190px"><option value="1">شافعي / مالكي / حنبلي</option><option value="2">حنفي</option></select></div>
+  <div class="row"><label for="adhanOn">تشغيل الأذان عند دخول الوقت (والتطبيق مفتوح)</label><input class="switch" id="adhanOn" type="checkbox"></div>
+  <label for="audio">ملف أذان آخر من جهازك (اختياري)</label><input class="field" id="audio" type="file" accept="audio/*">
+  <div class="muted">الأذان مدمج في التطبيق وجاهز للتشغيل. يمكنك اختيار تسجيل آخر بصيغة MP3 أو M4A إن أردت. فعّل خيار تشغيل الأذان أعلاه، وأبقِ التطبيق مفتوحًا ليسمع الأذان؛ iPhone لا يضمن تشغيله تلقائيًا بعد إغلاق التطبيق.</div>
+  <div class="actions"><button class="primary" id="saveBtn">حفظ الإعدادات</button><button id="testBtn">تجربة الأذان</button></div>
+ </section>
+ <section class="card"><h2>الأذكار</h2><div class="muted">اضغط على العداد بعد كل مرة تقول فيها الذكر. يُحفظ تقدمك على هذا الجهاز.</div><div id="adhkar"></div><div class="actions"><button id="resetDhikr">إعادة ضبط العدادات</button></div></section>
+ <footer>Almosaly · إصدار قابل للتثبيت على iPhone</footer>
+</main>
+<audio id="adhanPlayer" src="adhan.mp3" preload="auto"></audio>
+<script src="app.js"></script>
+</body></html>

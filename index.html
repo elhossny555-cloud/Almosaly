@@ -57,7 +57,7 @@ label{font-size:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;m
 const $=id=>document.getElementById(id);
 const prayers=[["الفجر"],["الشروق"],["الظهر"],["العصر"],["المغرب"],["العشاء"]];
 const method={fajr:19.5,isha:17.5};
-let cfg={lat:null,lon:null,city:"موقعي الحالي",asr:1,adhanOn:false},times=[],audioURL=null,lastPlayed="";
+let cfg={lat:null,lon:null,city:"موقعي الحالي",asr:1,adhanOn:false},times=[],audioURL=null,lastPlayed="",shownDay="";
 let counts={};
 const azkar=[
 ["آية الكرسي","اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ",1],
@@ -77,13 +77,16 @@ const rad=x=>x*Math.PI/180,deg=x=>x*180/Math.PI,norm=x=>(x%360+360)%360;
 function julian(d){return d.getTime()/86400000+2440587.5}
 function sun(j){let D=j-2451545,g=rad(norm(357.529+0.98560028*D)),q=norm(280.459+0.98564736*D),L=rad(norm(q+1.915*Math.sin(g)+.020*Math.sin(2*g))),e=rad(23.439-.00000036*D),dec=Math.asin(Math.sin(e)*Math.sin(L)),ra=norm(deg(Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L))))/15,eq=(q/15-ra)*60;return{dec,eq}}
 function ha(alt,lat,dec){let v=(Math.sin(rad(alt))-Math.sin(rad(lat))*Math.sin(dec))/(Math.cos(rad(lat))*Math.cos(dec));if(v<-1||v>1)return NaN;return deg(Math.acos(v))/15}
-function dayTimes(date){let lat=Number(cfg.lat),lon=Number(cfg.lon);let j=julian(new Date(date.getFullYear(),date.getMonth(),date.getDate(),12))-lon/360,s=sun(j),noon=12-s.eq/60-lon/15;let rise=noon-ha(-.833,lat,s.dec),set=noon+ha(-.833,lat,s.dec),fajr=noon-ha(-19.5,lat,s.dec),dhuhr=noon+2/60,asrAlt=deg(Math.atan(1/(Number(cfg.asr)+Math.tan(Math.abs(rad(lat)-s.dec))))),asr=noon+ha(asrAlt,lat,s.dec),isha=noon+ha(-17.5,lat,s.dec);return[fajr,rise,dhuhr,asr,set,isha]}
+function dayTimes(date){let lat=Number(cfg.lat),lon=Number(cfg.lon);let j=julian(new Date(date.getFullYear(),date.getMonth(),date.getDate(),12))-lon/360,s=sun(j),noon=12-s.eq/60-lon/15;let rise=noon-ha(-.833,lat,s.dec),set=noon+ha(-.833,lat,s.dec),fajr=noon-ha(-19.5,lat,s.dec),dhuhr=noon+2/60,asrAlt=deg(Math.atan(1/(Number(cfg.asr)+Math.tan(Math.abs(rad(lat)-s.dec))))),asr=noon+ha(asrAlt,lat,s.dec),isha=noon+ha(-17.5,lat,s.dec);
+ /* الحساب أعلاه بتوقيت UTC؛ نضيف فرق توقيت الجهاز (القاهرة +2 شتاءً و+3 صيفًا تلقائيًا) */
+ let tz=-new Date(date.getFullYear(),date.getMonth(),date.getDate(),12).getTimezoneOffset()/60;
+ return[fajr,rise,dhuhr,asr,set,isha].map(h=>h+tz)}
 function atTime(d,h){let x=new Date(d);x.setHours(0,0,0,0);x.setMinutes(Math.round(h*60));return x}
 function fmt(h){if(!Number.isFinite(h))return"غير متاح";let m=Math.round(h*60),d=new Date();d.setHours(0,0,0,0);d.setMinutes(m);return new Intl.DateTimeFormat("ar-EG",{hour:"numeric",minute:"2-digit"}).format(d)}
 function bearing(){let a=rad(cfg.lat),b=rad(21.4225),dl=rad(39.8262-cfg.lon);return Math.round(norm(deg(Math.atan2(Math.sin(dl),Math.cos(a)*Math.tan(b)-Math.sin(a)*Math.cos(dl)))))}
 function save(){localStorage.setItem("salatiConfig",JSON.stringify(cfg));localStorage.setItem("salatiCounts",JSON.stringify(counts))}
 function render(){if(cfg.lat==null||cfg.lon==null){$("place").textContent="لم يتم تحديد الموقع بعد";$("prayerList").innerHTML='<div class="muted">اضغط «تحديد موقعي الحالي GPS» لعرض المواقيت.</div>';return}
- let now=new Date();times=dayTimes(now);$("place").textContent=cfg.city+" · "+cfg.lat.toFixed(4)+", "+cfg.lon.toFixed(4);$("dateLine").textContent=new Intl.DateTimeFormat("ar-EG",{weekday:"long",year:"numeric",month:"long",day:"numeric"}).format(now);
+ let now=new Date();shownDay=now.toDateString();times=dayTimes(now);$("place").textContent=cfg.city+" · "+cfg.lat.toFixed(4)+", "+cfg.lon.toFixed(4);$("dateLine").textContent=new Intl.DateTimeFormat("ar-EG",{weekday:"long",year:"numeric",month:"long",day:"numeric"}).format(now);
  $("prayerList").innerHTML=prayers.map((p,i)=>`<div class="prayer" id="pr${i}"><span class="pname">${p[0]}</span><span class="ptime">${fmt(times[i])}</span></div>`).join("");$("qibla").textContent=bearing()+"°";nextPrayer()}
 function nextPrayer(){if(cfg.lat==null)return;let now=new Date(),arr=times.map((t,i)=>({d:atTime(now,t),i})).filter(x=>Number.isFinite(times[x.i])&&x.d>now);if(!arr.length){let tomorrow=new Date(now);tomorrow.setDate(now.getDate()+1);arr=dayTimes(tomorrow).map((t,i)=>({d:atTime(tomorrow,t),i})).filter(x=>Number.isFinite(x.d.getTime()))}arr.sort((a,b)=>a.d-b.d);let n=arr[0];if(!n)return;$("nextName").textContent=prayers[n.i][0];let ms=n.d-now,h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000);$("countdown").textContent=[h,m,s].map(v=>String(v).padStart(2,"0")).join(":");prayers.forEach((_,i)=>$("pr"+i)?.classList.toggle("active",i===n.i))}
 function renderDhikr(){$("adhkar").innerHTML=azkar.map((z,i)=>{let left=Math.max(0,z[2]-(counts[i]||0));return `<div class="dhikr"><strong>${z[0]}</strong><div class="dhikrtext">${z[1]}</div><div class="dhikrmeta"><span class="muted">المتبقي ${left} من ${z[2]}</span><button class="counter" data-i="${i}">${left} / ${z[2]}</button></div></div>`}).join("");$("adhkar").querySelectorAll("button").forEach(b=>b.onclick=()=>{let i=+b.dataset.i;counts[i]=Math.min(azkar[i][2],(counts[i]||0)+1);save();renderDhikr()})}
@@ -95,7 +98,7 @@ $("notifyBtn").onclick=async()=>{if(!("Notification"in window)){alert("الإش�
 $("resetDhikr").onclick=()=>{if(confirm("هل تريد إعادة ضبط جميع العدادات؟")){counts={};save();renderDhikr()}};
 function checkPrayer(){if(!cfg.adhanOn||cfg.lat==null||!audioURL)return;let n=new Date(),key=n.toDateString()+"-"+n.getHours()+"-"+n.getMinutes();if(key===lastPlayed)return;for(let i of [0,2,3,4,5]){if(Number.isFinite(times[i])&&Math.abs(n.getHours()*60+n.getMinutes()-Math.round(times[i]*60))===0){lastPlayed=key;$("adhanPlayer").currentTime=0;$("adhanPlayer").play().catch(()=>{});if("Notification"in window&&Notification.permission==="granted")new Notification("حان موعد صلاة "+prayers[i][0]);break}}}
 try{cfg={...cfg,...JSON.parse(localStorage.getItem("salatiConfig")||"{}")};counts=JSON.parse(localStorage.getItem("salatiCounts")||"{}")}catch(e){}
-$("asr").value=cfg.asr;$("adhanOn").checked=!!cfg.adhanOn;render();renderDhikr();if(cfg.lat==null)locate();setInterval(()=>{nextPrayer();checkPrayer()},1000);
+$("asr").value=cfg.asr;$("adhanOn").checked=!!cfg.adhanOn;render();renderDhikr();if(cfg.lat==null)locate();setInterval(()=>{if(cfg.lat!=null&&new Date().toDateString()!==shownDay)render();nextPrayer();checkPrayer()},1000);
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 </script>
 </body></html>

@@ -1,6 +1,6 @@
 {
   "id": "./",
-  "name": "Almosaly - Prayer Times & Adhkar",
+  "name": "Almosaly - مواقيت الصلاة والأذكار",
   "short_name": "Almosaly",
   "description": "مواقيت الصلاة حسب طريقة الحساب المصرية، اتجاه القبلة والأذكار اليومية.",
   "start_url": "./",
@@ -23,6 +23,38 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": [
+    "lifestyle",
+    "utilities",
+    "education"
+  ],
+  "prefer_related_applications": false,
+  "shortcuts": [
+    {
+      "name": "مواقيت الصلاة",
+      "short_name": "المواقيت",
+      "url": "./",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

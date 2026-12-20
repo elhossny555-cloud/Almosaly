@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "مواقيت الصلاة",
+    "slug": "mawaqit",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.yourname.mawaqit"
+    },
+    "plugins": [
+      ["expo-notifications", { "sounds": ["./assets/adhan.wav"] }],
+      ["expo-location", { "locationWhenInUsePermission": "نحتاج موقعك لحساب مواقيت الصلاة." }]
+    ]
+  }
+}

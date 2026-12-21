@@ -1,7 +1,9 @@
-const CACHE_NAME = "almosaly-pwa-v5";
+const CACHE_NAME = "almosaly-pwa-v8";
 const APP_FILES = [
   "./",
   "./index.html",
+  "./app.js",
+  "./adhkar.js",
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",
